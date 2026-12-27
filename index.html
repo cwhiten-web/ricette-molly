@@ -1,0 +1,1642 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ricette Molly — Ricette morbide e cremose</title>
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter e Nunito -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            crema: '#FFF9F2',
+            pesca: '#FDE8D7',
+            terracotta: '#E07A5F',
+            terracottaDark: '#C9654B',
+            salvia: '#81B29A',
+            salviaDark: '#5A8F76',
+            testo: '#3D405B',
+            testoSoft: '#6B6E8A',
+            sabbia: '#F4EAE0',
+          },
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            display: ['Nunito', 'Inter', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    body {
+      background-color: #FFF9F2;
+      color: #3D405B;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .fade-in {
+      animation: fadeIn 0.22s ease-out;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: #FFF9F2; }
+    ::-webkit-scrollbar-thumb { background: #E6D5C3; border-radius: 9999px; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased selection:bg-terracotta/20 selection:text-testo">
+
+  <!-- Contenitore principale mobile-first -->
+  <div id="app" class="w-full max-w-2xl mx-auto px-4 py-6 sm:px-6 sm:py-8 flex-1 flex flex-col">
+
+    <!-- ========================================================= -->
+    <!-- VISTA 1: HOME / RICERCA E GRIGLIA CATEGORIE               -->
+    <!-- ========================================================= -->
+    <section id="view-home" class="fade-in flex flex-col gap-6">
+      <header class="text-center pt-2 pb-1">
+        <div class="inline-flex items-center justify-center w-16 h-16 rounded-3xl bg-pesca text-4xl mb-3 shadow-sm">
+          🥄
+        </div>
+        <h1 class="font-display text-3xl sm:text-4xl font-extrabold text-testo tracking-tight">
+          Ricette Molly
+        </h1>
+        <p class="mt-2 text-base sm:text-lg text-testoSoft max-w-md mx-auto leading-relaxed">
+          Ricette morbide, cremose o schiacciabili con la forchetta, adatte a bambini e a chi ha difficoltà di masticazione.
+        </p>
+        <div class="mt-3">
+          <span id="home-total-badge" class="inline-flex items-center gap-1.5 text-xs sm:text-sm font-bold text-salviaDark bg-salvia/15 px-3.5 py-1.5 rounded-full">
+            Caricamento...
+          </span>
+        </div>
+      </header>
+
+      <!-- Barra di ricerca testuale in tempo reale -->
+      <div class="relative">
+        <label for="search-input" class="sr-only">Cerca per titolo, ingrediente, categoria o consistenza</label>
+        <div class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-4 text-testoSoft">
+          <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m1.85-5.15a7 7 0 11-14 0 7 7 0 0114 0z" />
+          </svg>
+        </div>
+        <input
+          id="search-input"
+          type="search"
+          autocomplete="off"
+          placeholder="Cerca titolo, ingrediente, categoria o consistenza..."
+          class="w-full rounded-2xl bg-white border-2 border-sabbia py-4 pl-12 pr-12 text-base text-testo placeholder:text-testoSoft/70 shadow-sm focus:border-terracotta focus:outline-none focus:ring-4 focus:ring-terracotta/15 transition"
+        />
+        <button
+          id="clear-search-btn"
+          type="button"
+          aria-label="Cancella ricerca"
+          class="hidden absolute inset-y-0 right-0 flex items-center pr-4 text-testoSoft hover:text-terracotta transition"
+        >
+          <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- Risultati della ricerca in tempo reale -->
+      <div id="home-search-results" class="hidden flex-col gap-3">
+        <div class="flex items-center justify-between px-1">
+          <h2 class="font-display text-lg font-bold text-testo">
+            Risultati trovati <span id="search-count" class="text-terracotta"></span>
+          </h2>
+        </div>
+        <div id="search-results-container" class="flex flex-col gap-3"></div>
+      </div>
+
+      <!-- Griglia categorie -->
+      <div class="flex flex-col gap-4">
+        <div class="flex items-center justify-between px-1">
+          <h2 class="font-display text-lg sm:text-xl font-bold text-testo">
+            Scegli l'ingrediente principale
+          </h2>
+        </div>
+        <div id="categories-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-3 sm:gap-4"></div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- VISTA 2: ELENCO RICETTE PER CATEGORIA                     -->
+    <!-- ========================================================= -->
+    <section id="view-list" class="hidden fade-in flex-col gap-5">
+      <div class="flex items-center">
+        <button
+          id="back-to-home-btn"
+          type="button"
+          class="inline-flex items-center gap-2 rounded-2xl bg-white border-2 border-sabbia px-4 py-3 text-base font-bold text-testo shadow-sm hover:border-terracotta hover:text-terracotta active:scale-95 transition"
+        >
+          ← Tutti gli ingredienti
+        </button>
+      </div>
+
+      <div class="flex items-center gap-4 bg-white rounded-3xl p-4 sm:p-5 border border-sabbia shadow-sm">
+        <div id="list-category-emoji" class="w-16 h-16 rounded-2xl bg-crema flex items-center justify-center text-4xl shrink-0"></div>
+        <div>
+          <p class="text-xs font-bold uppercase tracking-wider text-terracotta">Ricette a base di</p>
+          <h2 id="list-category-title" class="font-display text-2xl sm:text-3xl font-extrabold text-testo leading-tight"></h2>
+          <p id="list-category-count" class="text-sm text-testoSoft mt-0.5"></p>
+        </div>
+      </div>
+
+      <div id="recipes-list-container" class="flex flex-col gap-3.5"></div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- VISTA 3: DETTAGLIO RICETTA                                -->
+    <!-- ========================================================= -->
+    <section id="view-detail" class="hidden fade-in flex-col gap-5 pb-8">
+      <div class="flex items-center justify-between gap-3">
+        <button
+          id="back-from-detail-btn"
+          type="button"
+          class="inline-flex items-center gap-2 rounded-2xl bg-white border-2 border-sabbia px-4 py-3 text-base font-bold text-testo shadow-sm hover:border-terracotta hover:text-terracotta active:scale-95 transition"
+        >
+          ← Indietro
+        </button>
+        <span id="detail-category-badge" class="inline-flex items-center gap-1.5 rounded-full bg-sabbia/80 px-3 py-1.5 text-sm font-semibold text-testo"></span>
+      </div>
+
+      <!-- Intestazione ricetta -->
+      <div class="bg-white rounded-3xl p-5 sm:p-6 border border-sabbia shadow-sm">
+        <div class="flex flex-wrap items-center gap-2 mb-3">
+          <span id="detail-version-badge" class="hidden inline-flex items-center rounded-full bg-pesca text-terracottaDark px-3 py-1 text-xs sm:text-sm font-bold"></span>
+          <span id="detail-texture" class="inline-flex items-center gap-1.5 rounded-full bg-salvia/20 text-salviaDark px-3 py-1 text-xs sm:text-sm font-bold"></span>
+          <span id="detail-time" class="inline-flex items-center gap-1.5 rounded-full bg-terracotta/15 text-terracottaDark px-3 py-1 text-xs sm:text-sm font-bold"></span>
+        </div>
+
+        <h2 id="detail-title" class="font-display text-2xl sm:text-3xl font-extrabold text-testo leading-tight"></h2>
+        <p id="detail-desc" class="mt-2.5 text-base sm:text-lg text-testoSoft leading-relaxed"></p>
+
+        <!-- Regolatore porzioni -->
+        <div class="mt-5 pt-5 border-t border-sabbia flex items-center justify-between gap-4">
+          <div>
+            <p class="font-display font-bold text-testo text-base">Porzioni</p>
+            <p class="text-xs text-testoSoft">Le dosi si ricalcolano automaticamente</p>
+          </div>
+          <div class="inline-flex items-center gap-3 bg-crema rounded-2xl p-1.5 border border-sabbia">
+            <button
+              id="servings-minus"
+              type="button"
+              aria-label="Diminuisci porzioni"
+              class="w-11 h-11 rounded-xl bg-white text-testo font-extrabold text-xl shadow-sm hover:bg-terracotta hover:text-white active:scale-95 transition flex items-center justify-center"
+            >
+              −
+            </button>
+            <span id="servings-value" class="font-display text-xl font-extrabold text-testo w-8 text-center">2</span>
+            <button
+              id="servings-plus"
+              type="button"
+              aria-label="Aumenta porzioni"
+              class="w-11 h-11 rounded-xl bg-white text-testo font-extrabold text-xl shadow-sm hover:bg-terracotta hover:text-white active:scale-95 transition flex items-center justify-center"
+            >
+              +
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Lista ingredienti -->
+      <div class="bg-white rounded-3xl p-5 sm:p-6 border border-sabbia shadow-sm">
+        <h3 class="font-display text-xl font-extrabold text-testo mb-4 flex items-center gap-2">
+          <span>🧺</span> Ingredienti
+        </h3>
+        <ul id="detail-ingredients" class="flex flex-col gap-2"></ul>
+      </div>
+
+      <!-- Procedimento passo-passo -->
+      <div class="bg-white rounded-3xl p-5 sm:p-6 border border-sabbia shadow-sm">
+        <h3 class="font-display text-xl font-extrabold text-testo mb-4 flex items-center gap-2">
+          <span>👩‍🍳</span> Procedimento
+        </h3>
+        <ol id="detail-steps" class="flex flex-col gap-4"></ol>
+      </div>
+
+      <!-- Consiglio consistenza -->
+      <div class="bg-salvia/15 border-2 border-salvia/30 rounded-3xl p-5 sm:p-6 flex items-start gap-3.5">
+        <div class="text-2xl shrink-0 mt-0.5">💡</div>
+        <div>
+          <h4 class="font-display text-lg font-extrabold text-salviaDark">Consiglio consistenza</h4>
+          <p id="detail-tip" class="mt-1 text-base text-testo leading-relaxed"></p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="mt-auto pt-8 pb-2 text-center text-xs text-testoSoft/80">
+      Ricette Molly — Cucina morbida, buona e accessibile per tutti 💛
+    </footer>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- DATABASE CATEGORIE, RICETTE E LOGICA APP                  -->
+  <!-- ========================================================= -->
+  <script>
+    /**
+     * 19 Categorie principali.
+     * Ogni categoria ha almeno 1-8 ricette associate tramite categoryId === cat.id.
+     */
+    const CATEGORIES = [
+      { id: 'melanzana', name: 'Melanzane', emoji: '🍆', color: 'bg-[#F3EBF6]' },
+      { id: 'carote', name: 'Carote', emoji: '🥕', color: 'bg-[#FDEEE2]' },
+      { id: 'patate', name: 'Patate', emoji: '🥔', color: 'bg-[#F6EFE2]' },
+      { id: 'zucca', name: 'Zucca & Zucchine', emoji: '🎃', color: 'bg-[#FCEEE2]' },
+      { id: 'piselli', name: 'Piselli & Verdure Verdi', emoji: '🫛', color: 'bg-[#E8F5E9]' },
+      { id: 'pomodoro', name: 'Pomodoro', emoji: '🍅', color: 'bg-[#FCE9E6]' },
+      { id: 'barbabietola', name: 'Barbabietola', emoji: '🍠', color: 'bg-[#FCE4EC]' },
+      { id: 'avocado', name: 'Avocado', emoji: '🥑', color: 'bg-[#EAF3EA]' },
+      { id: 'cipolla', name: 'Cipolla', emoji: '🧅', color: 'bg-[#F6F1E6]' },
+      { id: 'ceci', name: 'Ceci', emoji: '🧆', color: 'bg-[#F8EFE2]' },
+      { id: 'fagioli', name: 'Fagioli', emoji: '🫘', color: 'bg-[#F1E8E4]' },
+      { id: 'lenticchie', name: 'Lenticchie', emoji: '🍲', color: 'bg-[#F5EBE0]' },
+      { id: 'salumi', name: 'Salumi', emoji: '🍖', color: 'bg-[#FCE8E6]' },
+      { id: 'pollo', name: 'Pollo & Carne', emoji: '🍗', color: 'bg-[#F8EFE7]' },
+      { id: 'pesce', name: 'Pesce & Tonno', emoji: '🐟', color: 'bg-[#E6F1F8]' },
+      { id: 'uova', name: 'Uova', emoji: '🥚', color: 'bg-[#FEF6E0]' },
+      { id: 'cereali', name: 'Pasta, Riso & Polenta', emoji: '🥣', color: 'bg-[#F4F1EA]' },
+      { id: 'latticini', name: 'Ricotta & Formaggi', emoji: '🧀', color: 'bg-[#FDF5DE]' },
+      { id: 'frutta', name: 'Frutta & Dolci', emoji: '🍎', color: 'bg-[#FCEAEA]' },
+    ];
+
+    /**
+     * Database completo delle ricette.
+     * Ogni ingrediente usa { name, qty, unit } con `qty` sempre numerico per evitare errori NaN.
+     */
+    const RECIPES = [
+      // 1. MELANZANE (melanzana)
+      {
+        id: 'babaganush',
+        categoryId: 'melanzana',
+        title: 'Babaganush',
+        version: '',
+        texture: 'Frullata liscia',
+        time: '45 min',
+        baseServings: 4,
+        description: 'Crema mediorientale di melanzane arrostite e salsa tahina, morbida e profumata.',
+        ingredients: [
+          { name: 'Melanzane grandi', qty: 2, unit: 'pz' },
+          { name: 'Salsa tahina (crema di sesamo)', qty: 40, unit: 'g' },
+          { name: 'Succo di limone filtrato', qty: 20, unit: 'ml' },
+          { name: 'Olio extravergine d’oliva', qty: 30, unit: 'ml' },
+          { name: 'Sale fino', qty: 2, unit: 'g' },
+        ],
+        steps: [
+          'Bucherella la buccia delle melanzane con una forchetta e cuocile intere in forno a 200°C per circa 35-40 minuti, finché diventano morbidissime.',
+          'Lasciale intiepidire, tagliale a metà e preleva solo la polpa interna con un cucchiaio, eliminando la buccia.',
+          'Metti la polpa in un colino per 10 minuti per far scolare l’acqua in eccesso.',
+          'Frulla la polpa con tahina, succo di limone, olio extravergine e sale fino a ottenere una crema liscia.',
+        ],
+        tip: 'Se ci sono semini fastidiosi, passa la crema al colino fine per un risultato setoso.'
+      },
+      {
+        id: 'melitzanosalata',
+        categoryId: 'melanzana',
+        title: 'Melitzanosalata',
+        version: '',
+        texture: 'Cremosa',
+        time: '45 min',
+        baseServings: 4,
+        description: 'Crema greca di melanzane al forno con olio extravergine, limone e yogurt greco.',
+        ingredients: [
+          { name: 'Melanzane viola', qty: 2, unit: 'pz' },
+          { name: 'Yogurt greco cremoso', qty: 50, unit: 'g' },
+          { name: 'Olio extravergine d’oliva', qty: 45, unit: 'ml' },
+          { name: 'Succo di limone', qty: 20, unit: 'ml' },
+          { name: 'Sale fino', qty: 2, unit: 'g' },
+        ],
+        steps: [
+          'Cuoci le melanzane intere in forno a 200°C per circa 40 minuti girandole a metà cottura.',
+          'Raccogli la polpa con un cucchiaio e lasciala scolare qualche minuto.',
+          'Frulla la polpa con yogurt greco, olio extravergine, succo di limone e sale fino a renderla cremosa e omogenea.',
+        ],
+        tip: 'Lo yogurt greco rende la crema soffice e molto delicata al palato.'
+      },
+      {
+        id: 'crema-melanzane-arrostite',
+        categoryId: 'melanzana',
+        title: 'Crema di melanzane arrostite',
+        version: '',
+        texture: 'Frullata liscia',
+        time: '40 min',
+        baseServings: 2,
+        description: 'Crema dolce e leggera di melanzane arrosto frullate con ricotta fresca.',
+        ingredients: [
+          { name: 'Melanzana grande', qty: 1, unit: 'pz' },
+          { name: 'Ricotta fresca vaccina', qty: 80, unit: 'g' },
+          { name: 'Olio extravergine d’oliva', qty: 20, unit: 'ml' },
+          { name: 'Parmigiano grattugiato', qty: 15, unit: 'g' },
+          { name: 'Sale fino', qty: 1, unit: 'g' },
+        ],
+        steps: [
+          'Taglia la melanzana a metà per il lungo, incidi la polpa e spennellala con poco olio.',
+          'Cuoci in forno a 190°C per 30-35 minuti finché è molto morbida.',
+          'Preleva la polpa e frullala con ricotta, parmigiano e sale fino a ottenere una crema vellutata.',
+        ],
+        tip: 'Aggiungi un cucchiaio di acqua calda o brodo se preferisci una consistenza più fluida.'
+      },
+
+      // 2. CAROTE (carote)
+      {
+        id: 'vellutata-carote-zenzero',
+        categoryId: 'carote',
+        title: 'Vellutata di carote e zenzero',
+        version: '',
+        texture: 'Frullata liscia',
+        time: '30 min',
+        baseServings: 2,
+        description: 'Vellutata dolce, calda e digeribile, profumata con un tocco delicatissimo di zenzero.',
+        ingredients: [
+          { name: 'Carote pelate', qty: 300, unit: 'g' },
+          { name: 'Patata pelata', qty: 100, unit: 'g' },
+          { name: 'Brodo vegetale caldo', qty: 400, unit: 'ml' },
+          { name: 'Olio extravergine d’oliva', qty: 15, unit: 'ml' },
+          { name: 'Zenzero fresco grattugiato', qty: 2, unit: 'g' },
+          { name: 'Sale fino', qty: 1, unit: 'g' },
+        ],
+        steps: [
+          'Taglia le carote e la patata a rondelle o cubetti piccoli.',
+          'Mettile in pentola con il brodo vegetale caldo e lo zenzero, quindi cuoci coperto per 20-25 minuti finché sono morbidissime.',
+          'Frulla il tutto con il frullatore ad immersione fino a ottenere una crema liscia.',
+          'Condisci con olio extravergine e un pizzico di sale.',
+        ],
+        tip: 'Per i bambini più piccoli puoi omettere lo zenzero o dimezzarlo: la carota da sola è già dolcissima.'
+      },
+      {
+        id: 'crema-carote-patate-dolci',
+        categoryId: 'carote',
+        title: 'Crema di carote e patate dolci',
+        version: '',
+        texture: 'Frullata liscia',
+        time: '30 min',
+        baseServings: 2,
+        description: 'Doppio colore arancione e dolcezza naturale: cremosa e priva di qualsiasi fibra.',
+        ingredients: [
+          { name: 'Carote pelate', qty: 200, unit: 'g' },
+          { name: 'Patate dolci pelate', qty: 200, unit: 'g' },
+          { name: 'Brodo vegetale caldo', qty: 380, unit: 'ml' },
+          { name: 'Olio extravergine d’oliva', qty: 15, unit: 'ml' },
+          { name: 'Sale fino', qty: 1, unit: 'g' },
+        ],
+        steps: [
+          'Taglia carote e patate dolci a cubetti regolari.',
+          'Cuoci nel brodo vegetale caldo per circa 20 minuti finché si schiacciano facilmente con una forchetta.',
+          'Frulla a lungo con il frullatore ad immersione aggiungendo olio extravergine e sale.',
+        ],
+        tip: 'Passala brevemente al colino fine se vuoi una vellutata ancora più setosa.'
+      },
+      {
+        id: 'pure-carote-burro',
+        categoryId: 'carote',
+        title: 'Purè di carote al burro',
+        version: '',
+        texture: 'Cremosa',
+        time: '25 min',
+        baseServings: 2,
+        description: 'Contorno morbido e delicato, mantecato con burro e latte caldo.',
+        ingredients: [
+          { name: 'Carote pelate', qty: 350, unit: 'g' },
+          { name: 'Burro morbido', qty: 20, unit: 'g' },
+          { name: 'Latte intero caldo', qty: 60, unit: 'ml' },
+          { name: 'Parmigiano grattugiato', qty: 15, unit: 'g' },
+          { name: 'Sale fino', qty: 1, unit: 'g' },
+        ],
+        steps: [
+          'Taglia le carote a rondelle sottili e cuocile al vapore o in acqua bollente per 20 minuti finché sono tenerissime.',
+          'Scolale bene e frullale con il burro morbido e il latte caldo.',
+          'Completa con il parmigiano e un pizzico di sale, mescolando finché il purè è lucido e soffice.',
+        ],
+        tip: 'Se preferisci una versione più leggera, sostituisci il burro con olio extravergine d’oliva.'
+      },
+
+      // 3. PATATE (patate)
+      {
+        id: 'pure-patate-classico',
+        categoryId: 'patate',
+        title: 'Purè di patate classico',
+        version: '',
+        texture: 'Cremosa',
+        time: '30 min',
+        baseServings: 2,
+        description: 'Il grande classico della cucina morbida: liscio, caldo, burroso e senza grumi.',
+        ingredients: [
+          { name: 'Patate farinose', qty: 400, unit: 'g' },
+          { name: 'Latte intero caldo', qty: 120, unit: 'ml' },
+          { name: 'Burro morbido', qty: 25, unit: 'g' },
+          { name: 'Parmigiano grattugiato', qty: 20, unit: 'g' },
+          { name: 'Sale fino', qty: 2, unit: 'g' },
+        ],
+        steps: [
+          'Lessa le patate con la buccia in acqua salata per circa 25 minuti, finché la forchetta entra senza resistenza.',
+          'Scolale, sbucciale ancora calde e passale allo schiacciapatate in una pentola.',
+          'Accendi il fuoco basso, incorpora il burro e versa il latte caldo a filo mescolando con una frusta.',
+          'Completa con il parmigiano e servi caldo.',
+        ],
+        tip: 'Usa lo schiacciapatate invece del frullatore per evitare che le patate diventino collose.'
+      },
+      {
+        id: 'pure-patate-dolci',
+        categoryId: 'patate',
+        title: 'Purè di patate dolci',
+        version: '',
+        texture: 'Cremosa',
+        time: '30 min',
+        baseServings: 2,
+        description: 'Variante dolce e colorata, naturalmente soffice e molto amata dai bambini.',
+        ingredients: [
+          { name: 'Patate dolci pelate', qty: 400, unit: 'g' },
+          { name: 'Latte intero caldo', qty: 80, unit: 'ml' },
+          { name: 'Burro o olio extravergine', qty: 20, unit: 'g' },
+          { name: 'Sale fino', qty: 1, unit: 'g' },
+        ],
+        steps: [
+          'Taglia le patate dolci a cubetti e cuocile al vapore o in acqua per 20 minuti.',
+          'Scolale bene e frullale o schiacciale insieme al latte caldo e al burro (o olio).',
+          'Regola con un pizzico di sale e servi caldo.',
+        ],
+        tip: 'Le patate dolci hanno meno amido delle bianche: si frullano benissimo senza diventare collose.'
+      },
+      {
+        id: 'crema-patate-zucchine',
+        categoryId: 'patate',
+        title: 'Crema di patate e zucchine',
+        version: '',
+        texture: 'Frullata liscia',
+        time: '25 min',
+        baseServings: 2,
+        description: 'Semplice, digeribile e vellutata, ideale come primo piatto serale leggero.',
+        ingredients: [
+          { name: 'Patate pelate', qty: 200, unit: 'g' },
+          { name: 'Zucchine tenere', qty: 200, unit: 'g' },
+          { name: 'Brodo vegetale caldo', qty: 400, unit: 'ml' },
+          { name: 'Olio extravergine d’oliva', qty: 15, unit: 'ml' },
+          { name: 'Sale fino', qty: 1, unit: 'g' },
+        ],
+        steps: [
+          'Taglia patate e zucchine a cubetti piccoli.',
+          'Cuoci tutto nel brodo vegetale caldo per circa 20 minuti.',
+          'Frulla con il frullatore ad immersione aggiungendo olio extravergine e un pizzico di sale.',
+        ],
+        tip: 'Un cucchiaino di formaggio spalmabile prima di frullare la rende ancora più nutriente.'
+      },
+
+      // 4. ZUCCA & ZUCCHINE (zucca)
+      {
+        id: 'vellutata-zucca-originale',
+        categoryId: 'zucca',
+        title: 'Vellutata di zucca',
+        version: 'Versione Originale',
+        texture: 'Frullata liscia',
+        time: '35 min',
+        baseServings: 3,
+        description: 'Zucca fresca cotta lentamente con patata e cipolla dolce, frullata fino a diventare un velluto.',
+        ingredients: [
+          { name: 'Polpa di zucca fresca', qty: 400, unit: 'g' },
+          { name: 'Patata pelata', qty: 120, unit: 'g' },
+          { name: 'Cipolla dolce', qty: 40, unit: 'g' },
+          { name: 'Brodo vegetale caldo', qty: 450, unit: 'ml' },
+          { name: 'Olio extravergine d’oliva', qty: 20, unit: 'ml' },
+          { name: 'Sale fino', qty: 2, unit: 'g' },
+        ],
+        steps: [
+          'Fai appassire la cipolla tritata fine con l’olio e un cucchiaio di brodo.',
+          'Aggiungi la zucca fresca e la patata a cubetti, copri con il brodo caldo e cuoci coperto per 25 minuti.',
+          'Frulla con il frullatore ad immersione fino a ottenere una crema perfettamente liscia.',
+        ],
+        tip: 'Usa zucca Delica o Mantovana: sono più dolci, asciutte e cremose.'
+      },
+      {
+        id: 'vellutata-zucca-semplificata',
+        categoryId: 'zucca',
+        title: 'Vellutata di zucca',
+        version: 'Versione Semplificata',
+        texture: 'Frullata liscia',
+        time: '18 min',
+        baseServings: 2,
+        description: 'Versione lampo con zucca surgelata a cubetti e patata, pronta in pochi minuti.',
+        ingredients: [
+          { name: 'Zucca surgelata a cubetti', qty: 300, unit: 'g' },
+          { name: 'Patata pelata a cubetti', qty: 100, unit: 'g' },
+          { name: 'Acqua o brodo pronto caldo', qty: 350, unit: 'ml' },
+          { name: 'Olio extravergine d’oliva', qty: 15, unit: 'ml' },
+          { name: 'Sale fino', qty: 1, unit: 'g' },
+        ],
+        steps: [
+          'Versa la zucca surgelata e la patata a cubetti in un pentolino.',
+          'Copri con acqua o brodo pronto caldo e cuoci coperto per 15 minuti.',
+          'Frulla direttamente nel pentolino con il frullatore ad immersione e condisci con olio e sale.',
+        ],
+        tip: 'Ottima da tenere sempre in freezer come pasto morbido salva-cena.'
+      },
+      {
+        id: 'vellutata-zucchine-patate',
+        categoryId: 'zucca',
+        title: 'Vellutata di zucchine e patate',
+        version: '',
+        texture: 'Frullata liscia',
+        time: '25 min',
+        baseServings: 2,
+        description: 'Delicata e nutriente, mantecata con formaggio spalmabile per una cremosità extra.',
+        ingredients: [
+          { name: 'Zucchine tenere', qty: 300, unit: 'g' },
+          { name: 'Patata pelata', qty: 150, unit: 'g' },
+          { name: 'Brodo vegetale caldo', qty: 400, unit: 'ml' },
+          { name: 'Formaggio spalmabile', qty: 40, unit: 'g' },
+          { name: 'Olio extravergine d’oliva', qty: 15, unit: 'ml' },
+        ],
+        steps: [
+          'Taglia le zucchine e la patata a cubetti piccoli.',
+          'Cuoci nel brodo vegetale caldo per circa 20 minuti finché le verdure sono tenerissime.',
+          'Spegni il fuoco, aggiungi formaggio spalmabile e olio, poi frulla fino a ottenere una vellutata liscia.',
+        ],
+        tip: 'Rimuovi i semi interni se le zucchine sono grandi per avere una crema più dolce.'
+      },
+
+      // 5. PISELLI & VERDURE VERDI (piselli)
+      {
+        id: 'crema-piselli-liscia',
+        categoryId: 'piselli',
+        title: 'Crema di piselli liscia',
+        version: '',
+        texture: 'Frullata liscia',
+        time: '20 min',
+        baseServings: 2,
+        description: 'Verde brillante e dolcissima, frullata e passata al colino per eliminare tutte le bucce.',
+        ingredients: [
+          { name: 'Piselli surgelati fini', qty: 300, unit: 'g' },
+          { name: 'Patata piccola pelata', qty: 80, unit: 'g' },
+          { name: 'Brodo vegetale caldo', qty: 350, unit: 'ml' },
+          { name: 'Olio extravergine d’oliva', qty: 15, unit: 'ml' },
+          { name: 'Sale fino', qty: 1, unit: 'g' },
+        ],
+        steps: [
+          'Cuoci i piselli e la patata a cubetti nel brodo caldo per circa 15 minuti.',
+          'Frulla a lungo con il frullatore ad immersione.',
+          'Passa la crema attraverso un colino a maglie fini per eliminare tutte le pellicine.',
+          'Condisci con olio extravergine e servi tiepida.',
+        ],
+        tip: 'Il passaggio al colino rende i piselli completamente lisci e facili da deglutire.'
+      },
+      {
+        id: 'crema-ricotta-pesto',
+        categoryId: 'piselli',
+        title: 'Crema di ricotta e pesto senza pinoli interi',
+        version: '',
+        texture: 'Cremosa',
+        time: '5 min',
+        baseServings: 2,
+        description: 'Fresca e profumata al basilico, frullata liscia senza pezzetti duri.',
+        ingredients: [
+          { name: 'Ricotta fresca vaccina', qty: 160, unit: 'g' },
+          { name: 'Pesto di basilico liscio', qty: 30, unit: 'g' },
+          { name: 'Latte intero', qty: 15, unit: 'ml' },
+        ],
+        steps: [
+          'Metti la ricotta fresca e il pesto nel bicchiere del frullatore.',
+          'Frulla bene fino a ottenere una crema verde chiaro e vellutata.',
+          'Aggiungi il latte se desideri una consistenza più morbida.',
+        ],
+        tip: 'Frullare tutto elimina qualsiasi granello di formaggio o residuo di frutta secca.'
+      },
+
+      // 6. POMODORO (pomodoro)
+      {
+        id: 'pappa-al-pomodoro',
+        categoryId: 'pomodoro',
+        title: 'Zuppa di pomodoro e pane (pappa al pomodoro)',
+        version: '',
+        texture: 'Morbida',
+        time: '30 min',
+        baseServings: 2,
+        description: 'Pappa al pomodoro morbidissima: pane senza crosta ammollato fino a diventare una crema calda.',
+        ingredients: [
+          { name: 'Passata di pomodoro vellutata', qty: 300, unit: 'g' },
+          { name: 'Mollica di pane bianco senza crosta', qty: 120, unit: 'g' },
+          { name: 'Brodo vegetale caldo', qty: 350, unit: 'ml' },
+          { name: 'Olio extravergine d’oliva', qty: 25, unit: 'ml' },
+          { name: 'Sale fino', qty: 1, unit: 'g' },
+        ],
+        steps: [
+          'Sbriciola solo la mollica morbida del pane (senza crosta).',
+          'Scalda la passata di pomodoro con il brodo e l’olio per 10 minuti.',
+          'Unisci la mollica e cuoci a fuoco basso per altri 15 minuti finché si scioglie completamente.',
+          'Dai una frullata veloce se preferisci una consistenza priva di grumi.',
+        ],
+        tip: 'Togliere completamente la crosta assicura una consistenza soffice e uniforme.'
+      },
+      {
+        id: 'vellutata-pomodoro-basilico',
+        categoryId: 'pomodoro',
+        title: 'Vellutata di pomodoro e basilico',
+        version: '',
+        texture: 'Frullata liscia',
+        time: '25 min',
+        baseServings: 2,
+        description: 'Zuppa cremosa e vellutata di pomodoro profumata al basilico fresco.',
+        ingredients: [
+          { name: 'Passata di pomodoro vellutata', qty: 350, unit: 'g' },
+          { name: 'Patata piccola pelata', qty: 100, unit: 'g' },
+          { name: 'Brodo vegetale caldo', qty: 200, unit: 'ml' },
+          { name: 'Olio extravergine d’oliva', qty: 20, unit: 'ml' },
+          { name: 'Sale fino', qty: 1, unit: 'g' },
+        ],
+        steps: [
+          'Cuoci la patata a cubetti piccoli nel brodo caldo per 15 minuti.',
+          'Aggiungi la passata di pomodoro e cuoci altri 10 minuti a fuoco dolce.',
+          'Frulla finemente con olio extravergine e un pizzico di sale.',
+        ],
+        tip: 'La patata smorza l’acidità del pomodoro e rende la vellutata naturalmente cremosa.'
+      },
+
+      // 7. BARBABIETOLA (barbabietola)
+      {
+        id: 'crema-barbabietole-maionese',
+        categoryId: 'barbabietola',
+        title: 'Crema di barbabietole e maionese',
+        version: '',
+        texture: 'Frullata liscia',
+        time: '5 min',
+        baseServings: 2,
+        description: 'Crema dal colore fucsia brillante e dal gusto dolce-sapido, liscia grazie alla maionese.',
+        ingredients: [
+          { name: 'Barbabietole rosse già cotte', qty: 200, unit: 'g' },
+          { name: 'Maionese cremosa', qty: 50, unit: 'g' },
+          { name: 'Succo di limone filtrato', qty: 10, unit: 'ml' },
+          { name: 'Olio extravergine d’oliva', qty: 10, unit: 'ml' },
+          { name: 'Sale fino', qty: 1, unit: 'g' },
+        ],
+        steps: [
+          'Scola bene le barbabietole già cotte e tagliale a pezzetti.',
+          'Metti le barbabietole nel mixer insieme alla maionese, al limone e all’olio.',
+          'Frulla a lungo fino a ottenere una crema liscia e senza grumi, poi regola di sale.',
+        ],
+        tip: 'Puoi sostituire metà della maionese con yogurt greco per una versione più leggera.'
+      },
+      {
+        id: 'hummus-barbabietola',
+        categoryId: 'barbabietola',
+        title: 'Hummus di barbabietola',
+        version: '',
+        texture: 'Frullata liscia',
+        time: '5 min',
+        baseServings: 3,
+        description: 'Ceci in scatola e barbabietola già cotta frullati insieme: coloratissimo e proteico.',
+        ingredients: [
+          { name: 'Ceci in scatola scolati', qty: 200, unit: 'g' },
+          { name: 'Barbabietola rossa già cotta', qty: 120, unit: 'g' },
+          { name: 'Olio extravergine d’oliva', qty: 30, unit: 'ml' },
+          { name: 'Succo di limone', qty: 15, unit: 'ml' },
+          { name: 'Acqua fredda', qty: 30, unit: 'ml' },
+          { name: 'Sale fino', qty: 1, unit: 'g' },
+        ],
+        steps: [
+          'Scola e risciacqua bene i ceci in scatola.',
+          'Frulla i ceci con la barbabietola a pezzetti, olio e succo di limone.',
+          'Aggiungi acqua fredda poco alla volta finché diventa una crema gonfia e vellutata.',
+        ],
+        tip: 'Passa l’hummus al colino fine per eliminare eventuali tracce di buccette.'
+      },
+
+      // 8. AVOCADO (avocado)
+      {
+        id: 'guacamole-cremoso',
+        categoryId: 'avocado',
+        title: 'Guacamole cremoso',
+        version: '',
+        texture: 'Cremosa',
+        time: '5 min',
+        baseServings: 2,
+        description: 'Avocado maturo schiacciato a crema con lime e sale: senza pezzi duri.',
+        ingredients: [
+          { name: 'Avocado maturo (polpa)', qty: 180, unit: 'g' },
+          { name: 'Succo di lime o limone', qty: 15, unit: 'ml' },
+          { name: 'Olio extravergine d’oliva', qty: 10, unit: 'ml' },
+          { name: 'Sale fino', qty: 1, unit: 'g' },
+        ],
+        steps: [
+          'Preleva la polpa morbida dell’avocado maturo con un cucchiaio.',
+          'Schiacciala bene con una forchetta (o frullala per un effetto ancora più liscio).',
+          'Unisci il succo di lime, l’olio e il sale, poi mescola fino a ottenere una crema omogenea.',
+        ],
+        tip: 'Il lime rallenta l’ossidazione e mantiene il colore verde brillante più a lungo.'
+      },
+
+      // 9. CIPOLLA (cipolla)
+      {
+        id: 'zuppa-cipolla-originale',
+        categoryId: 'cipolla',
+        title: 'Zuppa di cipolla',
+        version: 'Versione Originale',
+        texture: 'Morbida',
+        time: '55 min',
+        baseServings: 3,
+        description: 'Cipolle dorate stufate a lungo con burro e olio, cotte nel brodo e frullate finissime.',
+        ingredients: [
+          { name: 'Cipolle dorate', qty: 500, unit: 'g' },
+          { name: 'Burro morbido', qty: 25, unit: 'g' },
+          { name: 'Olio extravergine d’oliva', qty: 15, unit: 'ml' },
+          { name: 'Brodo vegetale o di carne', qty: 650, unit: 'ml' },
+          { name: 'Sale fino', qty: 2, unit: 'g' },
+        ],
+        steps: [
+          'Affetta le cipolle molto sottili e falle stufare coperte con burro, olio e sale per 30 minuti a fuoco dolcissimo.',
+          'Versa il brodo caldo e lascia sobbollire coperto per altri 20 minuti.',
+          'Frulla a lungo con il frullatore ad immersione fino a ottenere una crema morbida senza filamenti.',
+        ],
+        tip: 'La cottura lenta trasforma la cipolla in una crema dolcissima e facilmente deglutibile.'
+      },
+      {
+        id: 'zuppa-cipolla-semplificata',
+        categoryId: 'cipolla',
+        title: 'Zuppa di cipolla',
+        version: 'Versione Semplificata',
+        texture: 'Morbida',
+        time: '20 min',
+        baseServings: 2,
+        description: 'Cipolle stufate velocemente con acqua e olio, cotte con brodo pronto e frullate.',
+        ingredients: [
+          { name: 'Cipolle dorate o bianche', qty: 350, unit: 'g' },
+          { name: 'Acqua per stufare', qty: 80, unit: 'ml' },
+          { name: 'Brodo vegetale pronto', qty: 350, unit: 'ml' },
+          { name: 'Olio extravergine d’oliva', qty: 20, unit: 'ml' },
+          { name: 'Sale fino', qty: 1, unit: 'g' },
+        ],
+        steps: [
+          'Affetta sottilmente le cipolle e mettile in pentola con acqua, olio e sale.',
+          'Cuoci coperto per 12 minuti finché diventano tenerissime.',
+          'Aggiungi il brodo caldo, fai bollire 5 minuti e frulla finemente.',
+        ],
+        tip: 'Aggiungi un cucchiaio di parmigiano prima di frullare per renderla ancora più morbida e saporita.'
+      },
+
+      // 10. CECI (ceci)
+      {
+        id: 'hummus-ceci-originale',
+        categoryId: 'ceci',
+        title: 'Hummus di ceci',
+        version: 'Versione Originale',
+        texture: 'Frullata liscia',
+        time: '15 min + cottura',
+        baseServings: 4,
+        description: 'Ricetta tradizionale con ceci secchi lessati a lungo, tahina, limone e olio.',
+        ingredients: [
+          { name: 'Ceci lessati tenerissimi', qty: 250, unit: 'g' },
+          { name: 'Salsa tahina', qty: 60, unit: 'g' },
+          { name: 'Succo di limone filtrato', qty: 30, unit: 'ml' },
+          { name: 'Olio extravergine d’oliva', qty: 35, unit: 'ml' },
+          { name: 'Acqua di cottura fredda', qty: 60, unit: 'ml' },
+          { name: 'Sale fino', qty: 2, unit: 'g' },
+        ],
+        steps: [
+          'Frulla tahina, succo di limone e sale fino a creare una crema chiara.',
+          'Unisci i ceci ben lessati e l’olio extravergine.',
+          'Frulla versando acqua di cottura fredda a filo fino a ottenere una mousse liscia e gonfia.',
+        ],
+        tip: 'Per zero bucce, elimina le pellicine esterne dei ceci oppure passa l’hummus al colino.'
+      },
+      {
+        id: 'hummus-ceci-semplificato',
+        categoryId: 'ceci',
+        title: 'Hummus di ceci',
+        version: 'Versione Semplificata',
+        texture: 'Frullata liscia',
+        time: '5 min',
+        baseServings: 2,
+        description: 'Scatoletta di ceci frullata con frullatore ad immersione insieme a olio e sale.',
+        ingredients: [
+          { name: 'Ceci in scatola scolati', qty: 240, unit: 'g' },
+          { name: 'Acqua o liquido dei ceci', qty: 35, unit: 'ml' },
+          { name: 'Olio extravergine d’oliva', qty: 30, unit: 'ml' },
+          { name: 'Sale fino', qty: 1, unit: 'g' },
+        ],
+        steps: [
+          'Scola i ceci tenendo da parte un po’ del loro liquido.',
+          'Metti i ceci nel bicchiere alto con olio extravergine, sale e metà del liquido.',
+          'Frulla a lungo col frullatore ad immersione aggiungendo altro liquido se serve.',
+        ],
+        tip: 'Frullare qualche secondo in più rende impalpabili anche le pellicine.'
+      },
+
+      // 11. FAGIOLI (fagioli)
+      {
+        id: 'zuppa-fagioli-originale',
+        categoryId: 'fagioli',
+        title: 'Zuppa di fagioli frullata',
+        version: 'Versione Originale',
+        texture: 'Frullata liscia',
+        time: '40 min + cottura',
+        baseServings: 4,
+        description: 'Fagioli secchi cotti lentamente con soffritto dolce di carota, sedano e cipolla, poi frullati.',
+        ingredients: [
+          { name: 'Fagioli secchi lessati', qty: 250, unit: 'g' },
+          { name: 'Carota pelata', qty: 60, unit: 'g' },
+          { name: 'Sedano senza filamenti', qty: 40, unit: 'g' },
+          { name: 'Cipolla dolce', qty: 60, unit: 'g' },
+          { name: 'Brodo vegetale caldo', qty: 500, unit: 'ml' },
+          { name: 'Olio extravergine d’oliva', qty: 30, unit: 'ml' },
+        ],
+        steps: [
+          'Prepara un soffritto dolce con carota, sedano e cipolla tritati fini e olio.',
+          'Aggiungi i fagioli già lessati e il brodo caldo, cuocendo per 15 minuti.',
+          'Frulla il tutto finemente con il frullatore ad immersione.',
+        ],
+        tip: 'Passa la zuppa al colino a maglie strette per eliminare ogni traccia di buccia.'
+      },
+      {
+        id: 'zuppa-fagioli-semplificata',
+        categoryId: 'fagioli',
+        title: 'Zuppa di fagioli frullata',
+        version: 'Versione Semplificata',
+        texture: 'Frullata liscia',
+        time: '10 min',
+        baseServings: 2,
+        description: 'Fagioli in scatola scaldati velocemente con brodo, olio e sale e frullati a vellutata.',
+        ingredients: [
+          { name: 'Fagioli cannellini in scatola', qty: 240, unit: 'g' },
+          { name: 'Brodo vegetale o acqua calda', qty: 180, unit: 'ml' },
+          { name: 'Olio extravergine d’oliva', qty: 20, unit: 'ml' },
+          { name: 'Sale fino', qty: 1, unit: 'g' },
+        ],
+        steps: [
+          'Scola e risciacqua bene i fagioli in scatola.',
+          'Scaldali in pentolino con brodo caldo, olio e sale per 5-6 minuti.',
+          'Frulla direttamente nel pentolino fino a ottenere una vellutata liscia.',
+        ],
+        tip: 'I cannellini hanno una buccia più sottile dei borlotti e si frullano meglio.'
+      },
+
+      // 12. LENTICCHIE (lenticchie)
+      {
+        id: 'vellutata-lenticchie-rosse',
+        categoryId: 'lenticchie',
+        title: 'Vellutata di lenticchie rosse decorticate',
+        version: '',
+        texture: 'Frullata liscia',
+        time: '25 min',
+        baseServings: 2,
+        description: 'Le lenticchie rosse decorticate sono prive di buccia e si sciolgono da sole in cottura.',
+        ingredients: [
+          { name: 'Lenticchie rosse decorticate', qty: 150, unit: 'g' },
+          { name: 'Carota pelata', qty: 60, unit: 'g' },
+          { name: 'Patata pelata', qty: 80, unit: 'g' },
+          { name: 'Brodo vegetale caldo', qty: 500, unit: 'ml' },
+          { name: 'Olio extravergine d’oliva', qty: 20, unit: 'ml' },
+        ],
+        steps: [
+          'Sciacqua bene le lenticchie rosse sotto acqua corrente.',
+          'Cuocile con carota e patata a cubetti nel brodo vegetale caldo per 20 minuti.',
+          'Frulla con il frullatore ad immersione e completa con un filo d’olio a crudo.',
+        ],
+        tip: 'Non richiedono ammollo e risultano molto più digeribili e lisce dei legumi con la buccia.'
+      },
+
+      // 13. SALUMI (salumi)
+      {
+        id: 'mousse-prosciutto-cotto',
+        categoryId: 'salumi',
+        title: 'Mousse di prosciutto cotto',
+        version: '',
+        texture: 'Frullata liscia',
+        time: '5 min',
+        baseServings: 2,
+        description: 'Prosciutto cotto frullato con formaggio spalmabile fino a ottenere una crema soffice.',
+        ingredients: [
+          { name: 'Prosciutto cotto morbido', qty: 120, unit: 'g' },
+          { name: 'Formaggio spalmabile cremoso', qty: 100, unit: 'g' },
+          { name: 'Latte intero', qty: 25, unit: 'ml' },
+        ],
+        steps: [
+          'Taglia il prosciutto a pezzetti eliminando eventuali bordi duri.',
+          'Frullalo a lungo con il formaggio spalmabile nel mixer.',
+          'Aggiungi il latte poco alla volta per regolare la cremosità desiderata.',
+        ],
+        tip: 'Lasciala riposare 10 minuti fuori dal frigo prima di servirla per renderla ancora più scioglievole.'
+      },
+      {
+        id: 'mousse-mortadella',
+        categoryId: 'salumi',
+        title: 'Mousse di mortadella',
+        version: '',
+        texture: 'Frullata liscia',
+        time: '5 min',
+        baseServings: 2,
+        description: 'Mortadella senza pistacchi frullata con formaggio spalmabile in una mousse profumata.',
+        ingredients: [
+          { name: 'Mortadella senza pistacchi', qty: 120, unit: 'g' },
+          { name: 'Formaggio spalmabile o ricotta', qty: 100, unit: 'g' },
+          { name: 'Latte intero', qty: 20, unit: 'ml' },
+        ],
+        steps: [
+          'Spezzetta la mortadella verificando che non ci siano pistacchi interi.',
+          'Frulla insieme al formaggio spalmabile fino a ottenere una crema rosa liscissima.',
+          'Ammorbidisci con un goccio di latte se necessario.',
+        ],
+        tip: 'Con la ricotta risulta ancora più leggera e delicata.'
+      },
+
+      // 14. POLLO & CARNE (pollo)
+      {
+        id: 'mousse-pollo',
+        categoryId: 'pollo',
+        title: 'Mousse di pollo',
+        version: '',
+        texture: 'Frullata liscia',
+        time: '25 min',
+        baseServings: 2,
+        description: 'Petto di pollo bollito in brodo e frullato con formaggio spalmabile o patata lessa.',
+        ingredients: [
+          { name: 'Petto di pollo tenero', qty: 150, unit: 'g' },
+          { name: 'Formaggio spalmabile o patata lessa', qty: 80, unit: 'g' },
+          { name: 'Brodo vegetale caldo', qty: 50, unit: 'ml' },
+          { name: 'Olio extravergine d’oliva', qty: 15, unit: 'ml' },
+        ],
+        steps: [
+          'Lessa il petto di pollo a cubetti in brodo per circa 15-18 minuti finché è ben tenero.',
+          'Trasferiscilo nel mixer con formaggio spalmabile (o patata lessa) e olio.',
+          'Frulla a lungo versando il brodo caldo fino a ottenere una mousse senza fibre.',
+        ],
+        tip: 'Se necessario, passa la mousse al colino per essere sicuri dell’assenza di fibre.'
+      },
+      {
+        id: 'mousse-tacchino',
+        categoryId: 'pollo',
+        title: 'Mousse di tacchino',
+        version: '',
+        texture: 'Frullata liscia',
+        time: '25 min',
+        baseServings: 2,
+        description: 'Carne bianca leggerissima bollita e frullata liscia con patata lessa e olio.',
+        ingredients: [
+          { name: 'Fesa di tacchino', qty: 150, unit: 'g' },
+          { name: 'Patata lessa sbucciata', qty: 80, unit: 'g' },
+          { name: 'Brodo vegetale caldo', qty: 50, unit: 'ml' },
+          { name: 'Olio extravergine d’oliva', qty: 15, unit: 'ml' },
+        ],
+        steps: [
+          'Cuoci il tacchino a pezzetti nel brodo per circa 15 minuti.',
+          'Frulla il tacchino con la patata lessa e l’olio extravergine.',
+          'Regola la fluidità aggiungendo il brodo caldo poco alla volta.',
+        ],
+        tip: 'La patata lessa rende la mousse soffice e lega naturalmente la carne.'
+      },
+
+      // 15. PESCE & TONNO (pesce)
+      {
+        id: 'crema-tonno-ricotta',
+        categoryId: 'pesce',
+        title: 'Crema di tonno e ricotta',
+        version: '',
+        texture: 'Frullata liscia',
+        time: '5 min',
+        baseServings: 2,
+        description: 'Veloce e proteica: tonno sgocciolato frullato con ricotta fresca fino a diventare una mousse.',
+        ingredients: [
+          { name: 'Tonno sgocciolato', qty: 120, unit: 'g' },
+          { name: 'Ricotta fresca vaccina', qty: 100, unit: 'g' },
+          { name: 'Olio extravergine d’oliva', qty: 10, unit: 'ml' },
+        ],
+        steps: [
+          'Scola bene il tonno dall’olio o dall’acqua.',
+          'Frullalo insieme alla ricotta fresca e a un filo d’olio fino a renderlo liscissimo.',
+        ],
+        tip: 'Se la desideri più morbida aggiungi un cucchiaio di latte.'
+      },
+      {
+        id: 'crema-salmone-robiola',
+        categoryId: 'pesce',
+        title: 'Crema di salmone affumicato e robiola',
+        version: '',
+        texture: 'Frullata liscia',
+        time: '5 min',
+        baseServings: 2,
+        description: 'Saporita e avvolgente, pronta in cinque minuti senza cottura.',
+        ingredients: [
+          { name: 'Salmone affumicato morbido', qty: 100, unit: 'g' },
+          { name: 'Robiola fresca', qty: 120, unit: 'g' },
+          { name: 'Latte intero', qty: 15, unit: 'ml' },
+        ],
+        steps: [
+          'Taglia il salmone affumicato a pezzetti piccoli.',
+          'Frullalo con la robiola e un goccio di latte fino a ottenere una crema rosa omogenea.',
+        ],
+        tip: 'Non serve sale aggiunto: il salmone è già saporito.'
+      },
+      {
+        id: 'mousse-merluzzo-patata',
+        categoryId: 'pesce',
+        title: 'Mousse di merluzzo al vapore con patata',
+        version: '',
+        texture: 'Frullata liscia',
+        time: '20 min',
+        baseServings: 2,
+        description: 'Filetto di merluzzo al vapore frullato con patata lessa e olio extravergine.',
+        ingredients: [
+          { name: 'Filetto di merluzzo senza spine', qty: 150, unit: 'g' },
+          { name: 'Patata lessa sbucciata', qty: 100, unit: 'g' },
+          { name: 'Olio extravergine d’oliva', qty: 20, unit: 'ml' },
+          { name: 'Acqua di cottura calda', qty: 30, unit: 'ml' },
+        ],
+        steps: [
+          'Cuoci il merluzzo al vapore per 8-10 minuti e controlla con cura l’assenza di spine.',
+          'Frullalo con la patata lessa, l’olio e l’acqua calda fino a ottenere una mousse vellutata.',
+        ],
+        tip: 'Adattissima anche ai più piccoli grazie al gusto molto delicato.'
+      },
+
+      // 16. UOVA (uova)
+      {
+        id: 'uova-strapazzate-cremose',
+        categoryId: 'uova',
+        title: 'Uova strapazzate molto cremose',
+        version: '',
+        texture: 'Cremosa',
+        time: '10 min',
+        baseServings: 2,
+        description: 'Cotte dolcemente a fuoco bassissimo con latte o ricotta per restare umide e soffici.',
+        ingredients: [
+          { name: 'Uova fresche', qty: 3, unit: 'pz' },
+          { name: 'Latte intero (o ricotta)', qty: 45, unit: 'ml' },
+          { name: 'Burro morbido', qty: 10, unit: 'g' },
+          { name: 'Sale fino', qty: 1, unit: 'g' },
+        ],
+        steps: [
+          'Sbatti bene le uova con il latte e un pizzico di sale.',
+          'Sciogli il burro in un pentolino antiaderente a fuoco bassissimo.',
+          'Versa le uova e mescola di continuo finché sono cremose e lucide, quindi spegni subito.',
+        ],
+        tip: 'Togli il pentolino dal fuoco un attimo prima per evitare che si asciughino.'
+      },
+
+      // 17. PASTA, RISO & POLENTA (cereali)
+      {
+        id: 'polenta-morbida-formaggio',
+        categoryId: 'cereali',
+        title: 'Polenta morbida alla spina con formaggio fuso',
+        version: '',
+        texture: 'Cremosa',
+        time: '15 min',
+        baseServings: 2,
+        description: 'Polenta fluida da mangiare al cucchiaio, mantecata con formaggio cremoso.',
+        ingredients: [
+          { name: 'Farina di mais istantanea', qty: 100, unit: 'g' },
+          { name: 'Acqua o brodo leggero', qty: 550, unit: 'ml' },
+          { name: 'Formaggio cremoso senza crosta', qty: 80, unit: 'g' },
+          { name: 'Burro morbido', qty: 15, unit: 'g' },
+        ],
+        steps: [
+          'Porta a bollore l’acqua o il brodo e versa la farina di mais a pioggia mescolando con una frusta.',
+          'Cuoci 8 minuti a fuoco dolce, poi spegni e fai sciogliere formaggio cremoso e burro.',
+        ],
+        tip: 'Servila subito ben calda perché raffreddandosi tende ad addensarsi.'
+      },
+      {
+        id: 'semolino-salato',
+        categoryId: 'cereali',
+        title: 'Semolino salato con brodo e parmigiano',
+        version: '',
+        texture: 'Cremosa',
+        time: '10 min',
+        baseServings: 2,
+        description: 'Caldo, nutriente e facilissimo da deglutire.',
+        ingredients: [
+          { name: 'Semolino di grano duro', qty: 70, unit: 'g' },
+          { name: 'Brodo vegetale caldo', qty: 450, unit: 'ml' },
+          { name: 'Parmigiano grattugiato', qty: 25, unit: 'g' },
+          { name: 'Burro morbido', qty: 10, unit: 'g' },
+        ],
+        steps: [
+          'Porta quasi a bollore il brodo vegetale.',
+          'Versa il semolino a pioggia mescolando energicamente con una frusta per 5-6 minuti.',
+          'Spegni e manteca con burro e parmigiano.',
+        ],
+        tip: 'La frusta è il segreto per un semolino liscio senza grumi.'
+      },
+      {
+        id: 'riso-stracotto-congee',
+        categoryId: 'cereali',
+        title: 'Riso stracotto / Congee salato',
+        version: '',
+        texture: 'Morbida',
+        time: '40 min',
+        baseServings: 2,
+        description: 'Riso cotto a lungo in abbondante brodo finché si trasforma in una crema calda.',
+        ingredients: [
+          { name: 'Riso bianco (Originario o Arborio)', qty: 80, unit: 'g' },
+          { name: 'Brodo vegetale o di pollo', qty: 700, unit: 'ml' },
+          { name: 'Olio extravergine d’oliva', qty: 15, unit: 'ml' },
+          { name: 'Parmigiano grattugiato', qty: 20, unit: 'g' },
+        ],
+        steps: [
+          'Sciacqua il riso e mettilo in pentola con tutto il brodo.',
+          'Lascia sobbollire dolcemente coperto per 35-40 minuti mescolando ogni tanto.',
+          'Condisci con olio extravergine e parmigiano.',
+        ],
+        tip: 'Per renderlo completamente liscio puoi frullarlo brevemente a immersione.'
+      },
+      {
+        id: 'pastina-brodo-formaggino',
+        categoryId: 'cereali',
+        title: 'Pastina in brodo con formaggino o ricotta',
+        version: '',
+        texture: 'Morbida',
+        time: '12 min',
+        baseServings: 2,
+        description: 'Pastina piccolissima ben cotta mantecata con formaggino cremoso o ricotta.',
+        ingredients: [
+          { name: 'Pastina piccola (sabbiolina o stelline)', qty: 70, unit: 'g' },
+          { name: 'Brodo vegetale caldo', qty: 450, unit: 'ml' },
+          { name: 'Formaggino morbido o ricotta', qty: 40, unit: 'g' },
+          { name: 'Olio extravergine d’oliva', qty: 10, unit: 'ml' },
+        ],
+        steps: [
+          'Cuoci la pastina nel brodo caldo per un paio di minuti in più rispetto alla confezione.',
+          'Spegni il fuoco e sciogli il formaggino (o la ricotta) mescolando bene.',
+          'Completa con un filo di olio extravergine a crudo.',
+        ],
+        tip: 'La sabbiolina si scioglie in bocca senza alcun bisogno di masticare.'
+      },
+
+      // 18. RICOTTA & FORMAGGI (latticini)
+      {
+        id: 'ricotta-forno-morbida',
+        categoryId: 'latticini',
+        title: 'Ricotta al forno morbida',
+        version: '',
+        texture: 'Cremosa',
+        time: '30 min',
+        baseServings: 2,
+        description: 'Ricotta tiepida e umida, facilissima da schiacciare con la forchetta.',
+        ingredients: [
+          { name: 'Ricotta fresca vaccina', qty: 250, unit: 'g' },
+          { name: 'Olio extravergine d’oliva', qty: 15, unit: 'ml' },
+          { name: 'Parmigiano grattugiato', qty: 15, unit: 'g' },
+          { name: 'Sale fino', qty: 1, unit: 'g' },
+        ],
+        steps: [
+          'Sistema la ricotta in una pirofila leggermente unta, spolvera con parmigiano e sale.',
+          'Copri con carta forno e cuoci a 180°C per 20-25 minuti per evitare croste dure.',
+          'Schiacciala nel piatto con un filo d’olio e servi tiepida.',
+        ],
+        tip: 'Coprire la pirofila mantiene la superficie morbidissima.'
+      },
+
+      // 19. FRUTTA & DOLCI (frutta)
+      {
+        id: 'mousse-mela-cotta',
+        categoryId: 'frutta',
+        title: 'Mousse di mela cotta',
+        version: '',
+        texture: 'Frullata liscia',
+        time: '20 min',
+        baseServings: 2,
+        description: 'Mele dolci cotte in poca acqua e frullate fino a diventare una crema vellutata.',
+        ingredients: [
+          { name: 'Mele dolci (Golden o Fuji)', qty: 350, unit: 'g' },
+          { name: 'Acqua', qty: 60, unit: 'ml' },
+          { name: 'Succo di limone', qty: 5, unit: 'ml' },
+        ],
+        steps: [
+          'Sbuccia le mele, togli il torsolo e tagliale a cubetti.',
+          'Cuoci coperto con acqua e limone per 12-15 minuti finché sono morbidissime.',
+          'Frulla finemente fino a ottenere una mousse senza grumi.',
+        ],
+        tip: 'Naturalmente dolce: non serve zucchero aggiunto.'
+      },
+      {
+        id: 'mousse-pera-cotta',
+        categoryId: 'frutta',
+        title: 'Mousse di pera cotta',
+        version: '',
+        texture: 'Frullata liscia',
+        time: '20 min',
+        baseServings: 2,
+        description: 'Dolcissima e lenitiva, ottima sia tiepida sia fredda di frigorifero.',
+        ingredients: [
+          { name: 'Pere mature e dolci', qty: 350, unit: 'g' },
+          { name: 'Acqua', qty: 60, unit: 'ml' },
+          { name: 'Succo di limone', qty: 5, unit: 'ml' },
+        ],
+        steps: [
+          'Sbuccia le pere, elimina il torsolo e tagliale a cubetti.',
+          'Cuoci coperto per 12-15 minuti con acqua e limone.',
+          'Frulla fino a ottenere una crema liscia come un velluto.',
+        ],
+        tip: 'Usa pere Williams o Abate ben mature per la massima cremosità.'
+      },
+      {
+        id: 'banana-yogurt-greco',
+        categoryId: 'frutta',
+        title: 'Banana schiacciata con yogurt greco',
+        version: '',
+        texture: 'Cremosa',
+        time: '5 min',
+        baseServings: 1,
+        description: 'Merenda energetica e morbidissima, pronta in un minuto.',
+        ingredients: [
+          { name: 'Banana ben matura', qty: 1, unit: 'pz' },
+          { name: 'Yogurt greco bianco', qty: 100, unit: 'g' },
+          { name: 'Crema di arachidi liscia (o cacao)', qty: 10, unit: 'g' },
+        ],
+        steps: [
+          'Schiaccia la banana con una forchetta fino a ridurla in purea.',
+          'Mescola energicamente con lo yogurt greco e la crema di arachidi liscia.',
+        ],
+        tip: 'Frulla tutto per 10 secondi se vuoi eliminare anche i piccoli grumi di banana.'
+      },
+      {
+        id: 'budino-vaniglia-cioccolato',
+        categoryId: 'frutta',
+        title: 'Budino alla vaniglia o al cioccolato',
+        version: '',
+        texture: 'Cremosa',
+        time: '15 min + riposo',
+        baseServings: 3,
+        description: 'Dolce al cucchiaio fatto in casa, liscissimo e facilissimo da deglutire.',
+        ingredients: [
+          { name: 'Latte intero', qty: 400, unit: 'ml' },
+          { name: 'Amido di mais (maizena)', qty: 30, unit: 'g' },
+          { name: 'Zucchero', qty: 40, unit: 'g' },
+          { name: 'Cacao amaro (o vaniglia)', qty: 20, unit: 'g' },
+        ],
+        steps: [
+          'Mescola in un pentolino amido, zucchero e cacao (o vaniglia).',
+          'Versa il latte freddo a filo mescolando con una frusta.',
+          'Cuoci a fuoco dolce mescolando finché si addensa, poi versa nelle coppette e fai raffreddare.',
+        ],
+        tip: 'Buonissimo anche appena tiepido come crema calda.'
+      },
+      {
+        id: 'panna-cotta',
+        categoryId: 'frutta',
+        title: 'Panna cotta',
+        version: '',
+        texture: 'Cremosa',
+        time: '10 min + riposo',
+        baseServings: 3,
+        description: 'Dessert dalla consistenza tremolante e scioglievole.',
+        ingredients: [
+          { name: 'Panna fresca liquida', qty: 350, unit: 'ml' },
+          { name: 'Latte intero', qty: 100, unit: 'ml' },
+          { name: 'Zucchero', qty: 45, unit: 'g' },
+          { name: 'Gelatina in fogli', qty: 6, unit: 'g' },
+        ],
+        steps: [
+          'Metti in ammollo la gelatina in acqua fredda per 10 minuti.',
+          'Scalda panna, latte e zucchero senza far bollire, poi sciogli la gelatina strizzata.',
+          'Versa nelle coppette e lascia rassodare in frigo almeno 4 ore.',
+        ],
+        tip: 'Accompagnala con un cucchiaio di frutta cotta frullata.'
+      },
+      {
+        id: 'mousse-ricotta-miele',
+        categoryId: 'frutta',
+        title: 'Mousse di ricotta e miele',
+        version: '',
+        texture: 'Cremosa',
+        time: '5 min',
+        baseServings: 2,
+        description: 'Dolce al cucchiaio leggerissimo e soffice, pronto in un attimo.',
+        ingredients: [
+          { name: 'Ricotta fresca vaccina', qty: 200, unit: 'g' },
+          { name: 'Miele millefiori delicato', qty: 30, unit: 'g' },
+          { name: 'Latte intero', qty: 15, unit: 'ml' },
+        ],
+        steps: [
+          'Lavora la ricotta con una frusta o nel mixer insieme al miele.',
+          'Aggiungi il latte per renderla ancora più spumosa e morbida.',
+        ],
+        tip: 'Evita il miele per i bambini sotto l’anno di età (sostituiscilo con frutta matura frullata).'
+      },
+      {
+        id: 'crema-pasticcera',
+        categoryId: 'frutta',
+        title: 'Crema pasticcera',
+        version: '',
+        texture: 'Cremosa',
+        time: '15 min',
+        baseServings: 3,
+        description: 'Classica crema vellutata profumata alla vaniglia o al limone.',
+        ingredients: [
+          { name: 'Latte intero', qty: 350, unit: 'ml' },
+          { name: 'Tuorli d’uovo', qty: 3, unit: 'pz' },
+          { name: 'Zucchero', qty: 60, unit: 'g' },
+          { name: 'Amido di mais (maizena)', qty: 25, unit: 'g' },
+        ],
+        steps: [
+          'Scalda il latte. In una ciotola sbatti tuorli, zucchero e amido.',
+          'Versa il latte caldo a filo mescolando con una frusta.',
+          'Rimetti sul fuoco dolce finché la crema si addensa, poi copri con pellicola a contatto.',
+        ],
+        tip: 'La pellicola a contatto impedisce la formazione della crosticina in superficie.'
+      },
+      {
+        id: 'semolino-dolce-cannella',
+        categoryId: 'frutta',
+        title: 'Semolino dolce con latte e cannella',
+        version: '',
+        texture: 'Cremosa',
+        time: '10 min',
+        baseServings: 2,
+        description: 'Merenda calda e confortante al cucchiaio, profumata di cannella.',
+        ingredients: [
+          { name: 'Semolino di grano duro', qty: 65, unit: 'g' },
+          { name: 'Latte intero', qty: 450, unit: 'ml' },
+          { name: 'Zucchero', qty: 25, unit: 'g' },
+          { name: 'Cannella in polvere', qty: 1, unit: 'g' },
+        ],
+        steps: [
+          'Porta quasi a bollore il latte con lo zucchero.',
+          'Versa il semolino a pioggia mescolando energicamente con una frusta per 5-6 minuti.',
+          'Spegni il fuoco, profuma con un pizzico di cannella e servi tiepido.',
+        ],
+        tip: 'Se raffreddandosi si addensa troppo, basta aggiungere due cucchiai di latte caldo.'
+      },
+    ];
+
+    // Stato applicazione
+    const state = {
+      currentView: 'home',
+      selectedCategoryId: null,
+      selectedRecipeId: null,
+      previousViewBeforeDetail: 'list',
+      servings: 2,
+    };
+
+    // Riferimenti DOM
+    const viewHome = document.getElementById('view-home');
+    const viewList = document.getElementById('view-list');
+    const viewDetail = document.getElementById('view-detail');
+
+    const homeTotalBadge = document.getElementById('home-total-badge');
+    const searchInput = document.getElementById('search-input');
+    const clearSearchBtn = document.getElementById('clear-search-btn');
+    const homeSearchResults = document.getElementById('home-search-results');
+    const searchCount = document.getElementById('search-count');
+    const searchResultsContainer = document.getElementById('search-results-container');
+    const categoriesGrid = document.getElementById('categories-grid');
+
+    const backToHomeBtn = document.getElementById('back-to-home-btn');
+    const listCategoryEmoji = document.getElementById('list-category-emoji');
+    const listCategoryTitle = document.getElementById('list-category-title');
+    const listCategoryCount = document.getElementById('list-category-count');
+    const recipesListContainer = document.getElementById('recipes-list-container');
+
+    const backFromDetailBtn = document.getElementById('back-from-detail-btn');
+    const detailCategoryBadge = document.getElementById('detail-category-badge');
+    const detailVersionBadge = document.getElementById('detail-version-badge');
+    const detailTexture = document.getElementById('detail-texture');
+    const detailTime = document.getElementById('detail-time');
+    const detailTitle = document.getElementById('detail-title');
+    const detailDesc = document.getElementById('detail-desc');
+    const servingsMinus = document.getElementById('servings-minus');
+    const servingsPlus = document.getElementById('servings-plus');
+    const servingsValue = document.getElementById('servings-value');
+    const detailIngredients = document.getElementById('detail-ingredients');
+    const detailSteps = document.getElementById('detail-steps');
+    const detailTip = document.getElementById('detail-tip');
+
+    function formatQty(value) {
+      const num = Number(value);
+      if (!Number.isFinite(num)) return '';
+      if (Number.isInteger(num)) return String(num);
+      const rounded = Math.round(num * 10) / 10;
+      return String(rounded).replace('.', ',');
+    }
+
+    function showView(viewName) {
+      state.currentView = viewName;
+      viewHome.classList.add('hidden');
+      viewList.classList.add('hidden');
+      viewDetail.classList.add('hidden');
+
+      if (viewName === 'home') viewHome.classList.remove('hidden');
+      if (viewName === 'list') viewList.classList.remove('hidden');
+      if (viewName === 'detail') viewDetail.classList.remove('hidden');
+
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function createRecipeCard(recipe, originView) {
+      const cat = CATEGORIES.find(c => c.id === recipe.categoryId);
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'w-full text-left bg-white rounded-3xl p-4 sm:p-5 border-2 border-sabbia shadow-sm hover:border-terracotta/60 hover:shadow-md active:scale-[0.99] transition flex flex-col gap-2.5';
+      btn.innerHTML = `
+        <div class="flex items-start justify-between gap-3">
+          <div class="flex items-center gap-2.5">
+            <span class="text-2xl shrink-0" aria-hidden="true">${cat ? cat.emoji : '🥄'}</span>
+            <h3 class="font-display text-lg sm:text-xl font-extrabold text-testo leading-snug">
+              ${recipe.title}
+            </h3>
+          </div>
+          <span class="text-terracotta shrink-0 mt-1">
+            <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+            </svg>
+          </span>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          ${recipe.version ? `<span class="inline-flex items-center rounded-full bg-pesca text-terracottaDark px-3 py-1 text-xs font-bold">${recipe.version}</span>` : ''}
+          <span class="inline-flex items-center gap-1 rounded-full bg-salvia/15 text-salviaDark px-3 py-1 text-xs font-bold">
+            🥄 ${recipe.texture}
+          </span>
+          <span class="inline-flex items-center gap-1 rounded-full bg-terracotta/12 text-terracottaDark px-3 py-1 text-xs font-bold">
+            ⏱ ${recipe.time}
+          </span>
+        </div>
+      `;
+      btn.addEventListener('click', () => openRecipeDetail(recipe.id, originView));
+      return btn;
+    }
+
+    /**
+     * Renderizza la griglia categorie calcolando dinamicamente il numero di ricette per ciascuna.
+     */
+    function renderCategoriesGrid() {
+      homeTotalBadge.textContent = `${CATEGORIES.length} categorie · ${RECIPES.length} ricette`;
+      categoriesGrid.innerHTML = '';
+
+      CATEGORIES.forEach(cat => {
+        const count = RECIPES.filter(r => r.categoryId === cat.id).length;
+        const card = document.createElement('button');
+        card.type = 'button';
+        card.className = `${cat.color} rounded-3xl p-4 sm:p-5 border-2 border-transparent hover:border-terracotta/40 active:scale-95 shadow-sm transition flex flex-col items-center justify-center text-center gap-2 min-h-[128px]`;
+        card.innerHTML = `
+          <span class="text-4xl sm:text-5xl drop-shadow-sm" aria-hidden="true">${cat.emoji}</span>
+          <span class="font-display text-sm sm:text-base font-extrabold text-testo leading-tight">${cat.name}</span>
+          <span class="text-xs font-semibold text-testoSoft bg-white/80 px-2.5 py-0.5 rounded-full">
+            ${count} ${count === 1 ? 'ricetta' : 'ricette'}
+          </span>
+        `;
+        card.addEventListener('click', () => openCategoryList(cat.id));
+        categoriesGrid.appendChild(card);
+      });
+    }
+
+    function openCategoryList(categoryId) {
+      const cat = CATEGORIES.find(c => c.id === categoryId);
+      if (!cat) return;
+
+      state.selectedCategoryId = categoryId;
+      const filtered = RECIPES.filter(r => r.categoryId === categoryId);
+
+      listCategoryEmoji.textContent = cat.emoji;
+      listCategoryTitle.textContent = cat.name;
+      listCategoryCount.textContent = `${filtered.length} ${filtered.length === 1 ? 'ricetta morbida disponibile' : 'ricette morbide disponibili'}`;
+
+      recipesListContainer.innerHTML = '';
+      filtered.forEach(recipe => {
+        recipesListContainer.appendChild(createRecipeCard(recipe, 'list'));
+      });
+
+      showView('list');
+    }
+
+    function openRecipeDetail(recipeId, originView = 'list') {
+      const recipe = RECIPES.find(r => r.id === recipeId);
+      if (!recipe) return;
+
+      state.selectedRecipeId = recipeId;
+      state.previousViewBeforeDetail = originView;
+      state.servings = recipe.baseServings;
+
+      const cat = CATEGORIES.find(c => c.id === recipe.categoryId);
+      detailCategoryBadge.innerHTML = `<span>${cat ? cat.emoji : '🥄'}</span><span>${cat ? cat.name : ''}</span>`;
+
+      if (recipe.version) {
+        detailVersionBadge.textContent = recipe.version;
+        detailVersionBadge.classList.remove('hidden');
+      } else {
+        detailVersionBadge.classList.add('hidden');
+      }
+
+      detailTexture.textContent = `🥄 ${recipe.texture}`;
+      detailTime.textContent = `⏱ ${recipe.time}`;
+      detailTitle.textContent = recipe.title;
+      detailDesc.textContent = recipe.description;
+      detailTip.textContent = recipe.tip;
+
+      renderDetailIngredients();
+
+      detailSteps.innerHTML = '';
+      recipe.steps.forEach((stepText, idx) => {
+        const li = document.createElement('li');
+        li.className = 'flex items-start gap-3.5';
+        li.innerHTML = `
+          <span class="w-8 h-8 rounded-full bg-terracotta text-white font-display font-extrabold text-sm flex items-center justify-center shrink-0 mt-0.5 shadow-sm">
+            ${idx + 1}
+          </span>
+          <p class="text-base sm:text-lg text-testo leading-relaxed pt-0.5">${stepText}</p>
+        `;
+        detailSteps.appendChild(li);
+      });
+
+      showView('detail');
+    }
+
+    function renderDetailIngredients() {
+      const recipe = RECIPES.find(r => r.id === state.selectedRecipeId);
+      if (!recipe) return;
+
+      const factor = state.servings / recipe.baseServings;
+      servingsValue.textContent = String(state.servings);
+
+      detailIngredients.innerHTML = '';
+      recipe.ingredients.forEach(item => {
+        const scaled = formatQty(item.qty * factor);
+        const li = document.createElement('li');
+        li.className = 'flex items-center justify-between gap-3 py-2 border-b border-sabbia/70 last:border-b-0 text-base';
+        li.innerHTML = `
+          <span class="text-testo font-medium">${item.name}</span>
+          <span class="font-display font-bold text-terracottaDark bg-crema px-3 py-1 rounded-xl shrink-0">
+            ${scaled} ${item.unit}
+          </span>
+        `;
+        detailIngredients.appendChild(li);
+      });
+    }
+
+    function handleSearch() {
+      const query = searchInput.value.trim().toLowerCase();
+
+      if (!query) {
+        clearSearchBtn.classList.add('hidden');
+        homeSearchResults.classList.add('hidden');
+        homeSearchResults.classList.remove('flex');
+        return;
+      }
+
+      clearSearchBtn.classList.remove('hidden');
+      homeSearchResults.classList.remove('hidden');
+      homeSearchResults.classList.add('flex');
+
+      const matches = RECIPES.filter(recipe => {
+        const cat = CATEGORIES.find(c => c.id === recipe.categoryId);
+        return (
+          recipe.title.toLowerCase().includes(query) ||
+          recipe.description.toLowerCase().includes(query) ||
+          recipe.texture.toLowerCase().includes(query) ||
+          (recipe.version && recipe.version.toLowerCase().includes(query)) ||
+          (cat && cat.name.toLowerCase().includes(query)) ||
+          recipe.ingredients.some(i => i.name.toLowerCase().includes(query))
+        );
+      });
+
+      searchCount.textContent = `(${matches.length})`;
+      searchResultsContainer.innerHTML = '';
+
+      if (matches.length === 0) {
+        searchResultsContainer.innerHTML = `
+          <div class="bg-white rounded-3xl p-6 text-center border border-sabbia">
+            <p class="text-3xl mb-2">🥄</p>
+            <p class="font-display font-bold text-testo text-lg">Nessuna ricetta trovata</p>
+            <p class="text-sm text-testoSoft mt-1">Prova a cercare un altro termine come "carote", "frullata" o "mousse".</p>
+          </div>
+        `;
+        return;
+      }
+
+      matches.forEach(recipe => {
+        searchResultsContainer.appendChild(createRecipeCard(recipe, 'home'));
+      });
+    }
+
+    // Event Listener
+    searchInput.addEventListener('input', handleSearch);
+    clearSearchBtn.addEventListener('click', () => {
+      searchInput.value = '';
+      handleSearch();
+      searchInput.focus();
+    });
+    backToHomeBtn.addEventListener('click', () => showView('home'));
+    backFromDetailBtn.addEventListener('click', () => {
+      showView(state.previousViewBeforeDetail === 'home' ? 'home' : 'list');
+    });
+    servingsMinus.addEventListener('click', () => {
+      if (state.servings > 1) {
+        state.servings -= 1;
+        renderDetailIngredients();
+      }
+    });
+    servingsPlus.addEventListener('click', () => {
+      if (state.servings < 12) {
+        state.servings += 1;
+        renderDetailIngredients();
+      }
+    });
+
+    // Avvio
+    renderCategoriesGrid();
+  </script>
+</body>
+</html>
